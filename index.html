@@ -130,4 +130,73 @@
 
   <script>
     const STORAGE_KEY = "today_fortune_birth";
-    const grades = ["대길", "길",
+    const grades = ["대길", "길", "소길", "평온", "신중"];
+    const fortunes = [
+      "작은 선택이 좋은 흐름으로 이어지는 날입니다. 미뤄둔 일 하나를 먼저 끝내보세요.",
+      "예상치 못한 깔끔한 해결책이 보입니다. 서두르기보다 순서를 정리하면 유리합니다.",
+      "평탄한 흐름 속에서 실속을 챙기기 좋습니다. 무리한 확장보다 내실을 다지세요.",
+      "컨디션과 템포를 지키는 것이 핵심입니다. 불필요한 말과 약속은 줄여도 좋습니다.",
+      "확인 한 번이 실수를 막아줍니다. 중요한 결정이나 결제·전송 전에는 다시 살펴보세요."
+    ];
+    const colors = ["네이비", "스카이블루", "에메랄드", "머스터드", "실버", "코랄"];
+
+    const birthInput = document.getElementById("birthInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const resultBox = document.getElementById("resultBox");
+    const todayLabel = document.getElementById("todayLabel");
+
+    function getLocalDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function renderFortune(birth) {
+      if (!birth) return;
+      const today = getLocalDateStr();
+      const seed = hashString(`${birth}|${today}`);
+
+      const gradeIdx = seed % grades.length;
+      const msgIdx = Math.floor(seed / 7) % fortunes.length;
+      const colorIdx = Math.floor(seed / 31) % colors.length;
+      const num = (seed % 45) + 1;
+
+      document.getElementById("gradeText").textContent = `${grades[gradeIdx]} · ${today}`;
+      document.getElementById("fortuneText").textContent = fortunes[msgIdx];
+      document.getElementById("luckyNum").textContent = String(num);
+      document.getElementById("luckyColor").textContent = colors[colorIdx];
+      resultBox.classList.add("show");
+    }
+
+    const todayStr = getLocalDateStr();
+    todayLabel.textContent = `기준일: ${todayStr} · 생년월일을 입력하세요`;
+
+    const savedBirth = localStorage.getItem(STORAGE_KEY);
+    if (savedBirth) {
+      birthInput.value = savedBirth;
+      renderFortune(savedBirth);
+    }
+
+    checkBtn.addEventListener("click", () => {
+      const birth = birthInput.value;
+      if (!birth) {
+        alert("생년월일을 먼저 선택해 주세요.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, birth);
+      renderFortune(birth);
+    });
+  </script>
+</body>
+</html>
