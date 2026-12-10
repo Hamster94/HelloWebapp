@@ -1,8 +1,8 @@
 {
-  "name": "Hello WebApp",
-  "short_name": "HelloApp",
+  "name": "오늘의 운세",
+  "short_name": "오늘의 운세",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0f172a",
-  "theme_color": "#111827"
+  "theme_color": "#0f172a"
 }

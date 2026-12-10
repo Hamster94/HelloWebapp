@@ -3,60 +3,131 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <title>Hello WebApp</title>
+  <title>오늘의 운세</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #0f172a;
       color: #f8fafc;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
-      min-height: 100dvh;
-      text-align: center;
+      padding: 1.25rem;
     }
-    .card {
-      padding: 2rem;
-      border-radius: 16px;
+    .app {
+      width: 100%;
+      max-width: 400px;
       background: #1e293b;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-      max-width: 340px;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.4rem;
+    }
+    .sub {
+      margin: 0 0 1.25rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    input[type="date"] {
+      flex: 1;
+      padding: 0.7rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
     }
     button {
-      margin-top: 1rem;
-      padding: 0.75rem 1.25rem;
-      font-size: 1rem;
+      padding: 0.7rem 1rem;
       border: 0;
       border-radius: 10px;
       background: #38bdf8;
       color: #0f172a;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
+    }
+    .result {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 1.15rem;
+      display: none;
+    }
+    .result.show { display: block; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #1d4ed8;
+      color: #e0f2fe;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .msg {
+      margin: 0 0 1rem;
+      line-height: 1.55;
+      font-size: 0.98rem;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+    }
+    .box {
+      background: #1e293b;
+      padding: 0.7rem;
+      border-radius: 10px;
+    }
+    .box span {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      margin-bottom: 0.2rem;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Hello, iPhone!</h1>
-    <p>누른 횟수: <strong id="count">0</strong></p>
-    <button id="btn">카운트 올리기</button>
-  </div>
+  <main class="app">
+    <h1>오늘의 운세</h1>
+    <p class="sub" id="todayLabel"></p>
+
+    <div class="row">
+      <input type="date" id="birthInput" />
+      <button id="checkBtn">운세 보기</button>
+    </div>
+
+    <section class="result" id="resultBox">
+      <div class="badge" id="gradeText"></div>
+      <p class="msg" id="fortuneText"></p>
+      <div class="meta">
+        <div class="box">
+          <span>행운의 숫자</span>
+          <strong id="luckyNum"></strong>
+        </div>
+        <div class="box">
+          <span>행운의 색</span>
+          <strong id="luckyColor"></strong>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
-    const key = "hello_pwa_count";
-    const el = document.getElementById("count");
-    let count = Number(localStorage.getItem(key) || 0);
-    el.textContent = count;
-
-    document.getElementById("btn").addEventListener("click", () => {
-      count += 1;
-      localStorage.setItem(key, String(count));
-      el.textContent = count;
-    });
-  </script>
-</body>
-</html>
+    const STORAGE_KEY = "today_fortune_birth";
+    const grades = ["대길", "길",
